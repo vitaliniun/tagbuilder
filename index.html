@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Suno Tag Builder — Dropdowns + Tags Essenciais</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#0f151d; --muted:#1a2230; --ink:#e6edf3; --ink-dim:#a8b3bf;
+    --accent:#35c48f; --accent-2:#2aa3f0; --danger:#ef4444;
+    --chip:#141b26; --chip-br:#223045; --shadow:0 10px 24px rgba(0,0,0,.35);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--ink);background:linear-gradient(180deg,#0a0e13,#0c1016 35%,#0a0f15)}
+  .wrap{max-width:1080px;margin:28px auto;padding:0 16px 80px}
+  header{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+  h1{font-size:28px;margin:0}
+  .badge{font-size:12px;padding:4px 8px;background:var(--muted);border-radius:999px;color:var(--ink-dim)}
+  .panel{background:var(--panel);border:1px solid #182232;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .toolbar{padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #182232}
+  .content{padding:16px}
+  .btn{appearance:none;border:1px solid #223045;background:#122030;color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer;transition:.12s transform}
+  .btn:hover{transform:translateY(-1px);border-color:#2a3b55}
+  .btn.ok{background:#113225;border-color:#1f5a41;color:#b9f3dc}
+  .btn.accent{background:#133040;border-color:#1d5474;color:#cfeeff}
+  input[type="text"],input[type="search"],select{background:#0f1722;border:1px solid #233046;color:var(--ink);padding:12px;border-radius:12px;outline:none;min-width:220px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--chip);border:1px solid #24324a;color:#cfe0ef;padding:8px 10px;border-radius:999px;display:inline-flex;gap:8px;align-items:center}
+  .chip .x{cursor:pointer;opacity:.85}
+  .chip .x:hover{opacity:1}
+  .split{display:grid;grid-template-columns:1fr .9fr;gap:14px}
+  @media (max-width:900px){.split{grid-template-columns:1fr}}
+  .mono{font-family:ui-monospace,monospace}
+  .out{background:#0b121b;border:1px dashed #284060;padding:12px;border-radius:12px}
+  .small{font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .pill{background:#0e1520;border:1px solid #1e2a40;border-radius:999px;padding:10px 12px;text-align:left;cursor:pointer;color:#ffffff;font-weight:500}
+  .pill:hover{border-color:#2a3b55;background:#182230}
+  .group{margin-bottom:14px}
+  .group h3{margin:0 0 8px;font-size:15px;color:#cfe0ef}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Suno Tag Builder</h1>
+      <span class="badge">dropdowns · auto-complete · tags essenciais</span>
+    </header>
+
+    <!-- BUILDER -->
+    <section class="panel">
+      <div class="toolbar row">
+        <input id="tagInput" type="search" placeholder="buscar/adicionar tag (Enter)" />
+        <button class="btn ok" id="addTagBtn">Adicionar</button>
+        <button class="btn" id="copyBtn">Copiar</button>
+        <button class="btn" id="clearBtn">Limpar</button>
+        <button class="btn" id="undoBtn">Desfazer</button>
+        <span style="flex:1 1 auto"></span>
+        <select id="familySelect" title="Família"></select>
+        <select id="comboSelect" title="Combo" style="min-width:260px"><option>Selecione um combo…</option></select>
+        <button class="btn accent" id="applyComboBtn">Aplicar combo</button>
+      </div>
+
+      <div class="content split">
+        <div>
+          <h2>Tags atuais</h2>
+          <div id="currentTags" class="chips"></div>
+          <div class="out mono" id="outputArea"></div>
+        </div>
+        <div>
+          <div class="row" style="margin-bottom:10px">
+            <input id="comboName" type="text" placeholder="nome para salvar combo atual" />
+            <button class="btn ok" id="saveComboBtn">Salvar combo</button>
+          </div>
+          <div class="row">
+            <button class="btn" id="exportCombosBtn">Exportar combos</button>
+
+            <!-- Importar combos -->
+            <label class="btn" for="importCombosInput">Importar combos</label>
+            <input id="importCombosInput" type="file" accept="application/json" class="sr-only" />
+
+            <button class="btn" id="exportAllBtn">Exportar biblioteca</button>
+
+            <!-- Importar biblioteca -->
+            <label class="btn" for="importAllInput">Importar biblioteca</label>
+            <input id="importAllInput" type="file" accept="application/json" class="sr-only" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAGS ESSENCIAIS -->
+    <section class="panel" style="margin-top:16px">
+      <div class="content">
+        <h2>Tags essenciais</h2>
+        <div class="group"><h3>🎸 Estilos</h3><div id="ess-styles" class="grid"></div></div>
+        <div class="group"><h3>🎛 Synths & Eletrônicos</h3><div id="ess-synths" class="grid"></div></div>
+        <div class="group"><h3>🌌 Texturas / Atmosfera</h3><div id="ess-textures" class="grid"></div></div>
+        <div class="group"><h3>🥁 Percussão / Ritmo</h3><div id="ess-drums" class="grid"></div></div>
+        <div class="group" style="margin-bottom:0"><h3>🎤 Vocais / Performance</h3><div id="ess-vocals" class="grid"></div></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+/* ---------- storage & helpers ---------- */
+const DB = {
+  keyCombos:'stb_combos_v2',
+  get combos(){ try{return JSON.parse(localStorage.getItem(this.keyCombos))||[]}catch{return[]} },
+  set combos(v){ localStorage.setItem(this.keyCombos, JSON.stringify(v)); }
+};
+let state={current:[],history:[]};
+const $=id=>document.getElementById(id);
+function sanitizeTag(s){return String(s).trim().toLowerCase();}
+function unique(arr){return [...new Set(arr)];}
+function toast(msg){const t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#102231;border:1px solid #27405a;color:#d8f0ff;padding:10px 14px;border-radius:10px;box-shadow:0 10px 22px rgba(0,0,0,.35);z-index:9999';document.body.appendChild(t);setTimeout(()=>t.remove(),1400)}
+function pushHist(){state.history.push([...state.current]);if(state.history.length>50)state.history.shift();}
+function popHist(){const p=state.history.pop();if(p){state.current=p;renderCurrent();}}
+function familyFromName(name){const left=String(name).split('—')[0]||name;return left.replace(/\d+.*$/,'').trim()||'Outros'}
+function buildFamilyMap(){const map={};for(const c of DB.combos){const fam=familyFromName(c.name||'Outros');(map[fam]??=[]).push(c)}for(const k in map){map[k].sort((a,b)=>String(a.name).localeCompare(String(b.name)))}return map}
+function refreshDropdowns(){const famSel=$('familySelect');const map=buildFamilyMap();const fams=Object.keys(map).sort((a,b)=>a.localeCompare(b));famSel.innerHTML=fams.map(f=>`<option value="${f}">${f}</option>`).join('')||'<option>Nenhuma família</option>';fillComboSelect(fams[0]);}
+function fillComboSelect(family){const cmb=$('comboSelect');cmb.innerHTML='';const map=buildFamilyMap();const list=map[family]||[];if(!list.length){cmb.innerHTML='<option>Nenhum combo</option>';return}list.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.name||'(sem nome)';cmb.appendChild(o)})}
+function renderCurrent(){const cont=$('currentTags');cont.innerHTML='';const list=unique(state.current.map(sanitizeTag).filter(Boolean));list.forEach(tag=>{const el=document.createElement('span');el.className='chip';el.innerHTML=`<span class="mono">${tag}</span> <span class="x">×</span>`;el.onclick=()=>{pushHist();state.current=state.current.filter(t=>sanitizeTag(t)!==tag);renderCurrent()};cont.appendChild(el)});$('outputArea').textContent=list.join(', ')}
+function downloadJSON(filename,obj){const data=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},0)}
+function parseCombosJSON(text){const data=JSON.parse(text);if(!Array.isArray(data))throw new Error('Esperado um ARRAY de combos');return data.map((x,i)=>{if(!x||typeof x!=='object')throw new Error(`Item ${i+1} inválido`);const name=(x.name??'').toString().trim();const tags=Array.isArray(x.tags)?x.tags.map(sanitizeTag).filter(Boolean):[];if(!name)throw new Error(`Item ${i+1} sem name`);if(!tags.length)throw new Error(`Item ${i+1} sem tags`);return {name,tags:unique(tags)}})}
+function uniqueByName(arr){const m=new Map();for(const c of arr){const k=(c.name||'').trim().toLowerCase();if(!m.has(k))m.set(k,{name:c.name,tags:unique((c.tags||[]).map(sanitizeTag))});else{const prev=m.get(k);prev.tags=unique(prev.tags.concat((c.tags||[]).map(sanitizeTag)));m.set(k,prev)}}return [...m.values()]}
+
+/* ---------- essentials (pills) ---------- */
+const ESS={styles:["alternative rock","grunge","stoner rock","funk metal","trip-hop","old school hip-hop","trap","ambient","industrial","mpb psychedelic","manguebeat"],
+synths:["analog synths","digital textures","drum machines","electro","glitch","looping","groovebox","electronic basslines","sample-based"],
+textures:["dark atmosphere","dreamy vibe","noisy soundscapes","cinematic mood","lo-fi textures","psychedelic textures","explosive dynamics"],
+drums:["808 bass","breakbeat","samba swing","maracatu drums","baião rhythms","polyrhythms","fast tempos"],
+vocals:["aggressive flow","haunting vocals","chant-like vocals","spoken word","playful vibe","political rap","filtered vocals"]};
+function renderEss(){for(const [key,list] of Object.entries(ESS)){const root=$('ess-'+key);list.forEach(tag=>{const b=document.createElement('button');b.className='pill mono';b.textContent=tag;b.onclick=()=>{pushHist();state.current.push(tag);renderCurrent()};root.appendChild(b)})}}
+
+/* ---------- events ---------- */
+document.addEventListener('DOMContentLoaded',()=>{
+  // builder
+  $('addTagBtn').onclick=()=>{const t=sanitizeTag($('tagInput').value);if(!t)return;pushHist();state.current.push(t);$('tagInput').value='';renderCurrent()};
+  $('tagInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTagBtn').click()});
+  $('copyBtn').onclick=()=>navigator.clipboard.writeText($('outputArea').textContent).then(()=>toast('Copiado!'));
+  $('clearBtn').onclick=()=>{pushHist();state.current=[];renderCurrent()}
+  $('undoBtn').onclick=popHist;
+  $('familySelect').onchange=e=>fillComboSelect(e.target.value);
+  $('applyComboBtn').onclick=()=>{const fam=$('familySelect').value;const idx=parseInt($('comboSelect').value,10);const map=buildFamilyMap();const item=(map[fam]||[])[idx];if(item){pushHist();state.current=state.current.concat(item.tags||[]);renderCurrent();toast('Combo aplicado')}else toast('Selecione um combo válido')};
+  $('saveComboBtn').onclick=()=>{const name=$('comboName').value.trim();if(!name){toast('Dê um nome ao combo');return}const tags=$('outputArea').textContent.split(',').map(sanitizeTag).filter(Boolean);DB.combos=[...DB.combos,{name,tags:unique(tags)}];$('comboName').value='';refreshDropdowns();toast('Combo salvo')}
+  // export
+  $('exportCombosBtn').onclick=()=>downloadJSON('combos.json',DB.combos);
+  $('exportAllBtn').onclick=()=>downloadJSON('biblioteca_stb.json',{combos:DB.combos});
+  // importar combos
+  $('importCombosInput').addEventListener('change',e=>{
+    const f=e.target.files?.[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ try{
+        const incoming=parseCombosJSON(r.result);
+        const before=DB.combos.length;
+        DB.combos=uniqueByName(DB.combos.concat(incoming));
+        const added=DB.combos.length-before;
+        refreshDropdowns();
+        toast(`Importado: ${incoming.length} combo(s). Novos: ${added}.`);
+      }catch(err){ alert('Erro ao importar combos: '+err.message) }
+      e.target.value='';
+    };
+    r.readAsText(f);
+  });
+  // importar biblioteca (obj {combos:[...]})
+  $('importAllInput').addEventListener('change',e=>{
+    const f=e.target.files?.[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ try{
+        const data=JSON.parse(r.result);
+        const arr=Array.isArray(data)?data:(Array.isArray(data.combos)?data.combos:[]);
+        if(!arr.length) throw new Error('JSON não contém combos');
+        const incoming=parseCombosJSON(JSON.stringify(arr));
+        const before=DB.combos.length;
+        DB.combos=uniqueByName(DB.combos.concat(incoming));
+        const added=DB.combos.length-before;
+        refreshDropdowns();
+        toast(`Biblioteca importada. Novos: ${added}.`);
+      }catch(err){ alert('Erro ao importar biblioteca: '+err.message) }
+      e.target.value='';
+    };
+    r.readAsText(f);
+  });
+
+  // first render
+  renderEss(); renderCurrent(); refreshDropdowns();
+});
+</script>
+</body>
+</html>
